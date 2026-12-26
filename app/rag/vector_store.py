@@ -32,14 +32,25 @@ class VectorStore:
         if ids:
             self.collection.delete(ids=ids)
 
-    def add_documents(self, documents: list[str], ids: list[str] | None = None) -> None:
+    def add_documents(
+        self,
+        documents: list[str],
+        metadatas: list[dict] | None = None,
+        ids: list[str] | None = None,
+    ) -> None:
+        if metadatas is not None and len(metadatas) != len(documents):
+            raise ValueError("元数据与文档数量必须一致")
         if ids is None:
             ids = [uuid4().hex for _ in documents]
         if len(ids) != len(documents) or len(set(ids)) != len(ids):
             raise ValueError("文档 ID 必须逐条对应且不能重复")
         for start in range(0, len(documents), 12):
             group = slice(start, start + 12)
-            self.collection.add(ids=ids[group], documents=documents[group])
+            self.collection.add(
+                ids=ids[group],
+                documents=documents[group],
+                metadatas=metadatas[group] if metadatas is not None else None,
+            )
 
     def search(self, query: str, top_k: int = 3) -> list[dict]:
         k = min(top_k, self.count())
@@ -48,13 +59,14 @@ class VectorStore:
         results = self.collection.query(
             query_texts=[query.strip()],
             n_results=k,
-            include=["documents", "distances"],
+            include=["documents", "distances", "metadatas"],
         )
         return [
             {
                 "text": results["documents"][0][i],
                 "distance": results["distances"][0][i],
                 "id": doc_id,
+                "metadata": results["metadatas"][0][i] or {},
             }
             for i, doc_id in enumerate(results["ids"][0])
         ]

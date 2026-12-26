@@ -1,8 +1,8 @@
 """课程知识库：文本按行、Word 按段、PDF 按页，各条均可定位回原文。"""
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator
 
 from app.config import KNOWLEDGE_DIR
 
