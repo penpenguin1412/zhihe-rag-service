@@ -1,0 +1,28 @@
+# Python 与本机配置
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.idea/
+.vscode/
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
+
+# 模型、向量库及本地会话
+.models/
+.runtime/
+chroma_db*/
+*.sqlite*
+*.db
+*.onnx
+*.safetensors
+*.gguf
+*.part
